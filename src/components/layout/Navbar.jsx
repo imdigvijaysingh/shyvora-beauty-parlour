@@ -10,7 +10,43 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const location = useLocation();
+
+  useEffect(() => {
+    setIsLoading(true);
+    setProgress(15);
+
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 90) return prev;
+        return prev + Math.random() * 15;
+      });
+    }, 300);
+
+    const completeLoading = () => {
+      setProgress(100);
+      setTimeout(() => {
+        setIsLoading(false);
+        setTimeout(() => setProgress(0), 300);
+      }, 400);
+    };
+
+    if (document.readyState === 'complete') {
+      const timeout = setTimeout(completeLoading, 800);
+      return () => {
+        clearInterval(interval);
+        clearTimeout(timeout);
+      };
+    } else {
+      window.addEventListener('load', completeLoading);
+      return () => {
+        clearInterval(interval);
+        window.removeEventListener('load', completeLoading);
+      };
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -122,6 +158,14 @@ export default function Navbar() {
             </div>
           </div>
         </div>
+        
+        {/* Loading Indicator */}
+        <div 
+          className={`absolute bottom-0 left-0 h-[2px] bg-parlor-gold shadow-[0_0_12px_2px_rgba(212,175,55,0.8)] z-50 transition-all ease-out ${
+            isLoading ? 'opacity-100 duration-300' : 'opacity-0 duration-500'
+          }`}
+          style={{ width: `${progress}%` }}
+        />
       </header>
 
       <AppointmentModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
